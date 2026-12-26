@@ -144,14 +144,13 @@
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
       <button class="clear-btn" id="clearBtn" type="button">سڕینەوە</button>
-      <a class="wa-btn" id="waLink" href="#" target="_blank" rel="noopener">وەتسئەپ</a>
+      
     </div>
   </div>
 
   <script>
     // ژمارەی وەتسئەپ بە کۆدی وڵات بەبێ (+) و سفر، بۆ نموونە: 9647500000000
-    const WHATSAPP_NUMBER = "9647506293704";
-
+    
     const ITEMS = [
       { id: 1, name: "گۆڕینی شاشە (OLED)", cat: "شاشە", desc: "کوالێتی بەرز لەگەڵ تاقیکردنەوە", price: 45 },
       { id: 2, name: "گۆڕینی پاتری ئەسڵی", cat: "پاتری", desc: "تەمەنی درێژ و بێ هەڵە", price: 20 },
@@ -224,17 +223,17 @@
         if (!item || qty <= 0) continue;
         count += qty;
         total += item.price * qty;
-        lines.push(`• ${item.name} × ${qty} ($${item.price * qty})`);
+        lines.push(`• ${item.name} × ${qty} (خۆڕایی)`);
       }
 
       summaryEl.textContent = count ? `هەڵبژێراو (${count})` : "سەبەتە بەتاڵە (0)";
-      totalEl.textContent = `کۆ: $${total}`;
+      totalEl.textContent = "کۆ: خۆڕایی";
 
       if (!count) {
-        waLinkEl.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+        
       } else {
-        lines.push(`کۆی گشتی: $${total}`);
-        waLinkEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+        lines.push("کۆی گشتی: خۆڕایی");
+      
       }
     }
 
