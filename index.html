@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ckb" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>بەرنامەی خزمەتگوزاری و پارچە</title>
+  <title>کاتەلۆگی خۆڕایی — پارچە و چاککردنەوە</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,49 +16,42 @@
       --border: #334155;
       --danger: #ef4444;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding: 16px 16px 96px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px 16px 110px;
     }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 10px;
-    }
-    h1 { font-size: 1.15rem; margin: 0; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
     .search {
       width: 100%;
       padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #0b1220;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 14px;
       margin-bottom: 12px;
-      outline: none;
     }
     .chips {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .chip {
-      padding: 7px 14px;
-      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.85rem;
-      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .chip.active {
       background: var(--accent);
@@ -68,18 +61,33 @@
     }
     .list { display: grid; gap: 10px; }
     .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px;
+    }
+    .item-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
-    .item h3 { margin: 0 0 4px; font-size: 1rem; }
-    .item p { margin: 0; color: var(--muted); font-size: 0.85rem; }
-    .price { font-weight: 700; color: #4ade80; margin-top: 6px; font-size: 0.92rem; }
+    .thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .item h3 { margin: 0 0 3px; font-size: 15px; }
+    .item p { margin: 0 0 4px; color: var(--muted); font-size: 12.5px; }
+    .price { font-weight: 700; color: #4ade80; font-size: 13px; }
     .btn {
       background: var(--accent);
       color: #052e16;
@@ -92,9 +100,7 @@
     }
     .cart-bar {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: 0; left: 0; right: 0;
       background: #0b1220;
       border-top: 1px solid var(--border);
       padding: 12px 16px;
@@ -103,138 +109,126 @@
       align-items: center;
       gap: 12px;
     }
-    .wa-btn {
-      background: var(--accent);
-      color: #052e16;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: none;
-    }
     .clear-btn {
       background: transparent;
-      color: var(--danger);
+      color: #fca5a5;
       border: 1px solid var(--danger);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 8px 12px;
+      font-weight: 700;
       cursor: pointer;
-      font-size: 0.82rem;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>کاتەلۆگی پارچە و خزمەتگوزاری</h1>
-      <div class="sub">هەڵبژاردنی خێرا و ناردنی داواکاری بۆ وەتسئەپ</div>
-    </div>
-  </header>
+  <h1>کاتەلۆگی پارچە و خزمەتگوزاری</h1>
+  <p class="sub">لیستی خۆڕایی — گەڕان، فلتەر و هەڵبژاردنی خێرا</p>
 
-  <input id="searchInput" class="search" type="search" placeholder="گەڕان بۆ شاشە، پاتری، چاککردنەوە..." />
-
+  <input class="search" id="search" type="search" placeholder="گەڕان بە مۆدێل، شاشە، پاتری..." />
   <div class="chips" id="chips"></div>
   <div class="list" id="list"></div>
 
   <div class="cart-bar">
     <div>
-      <div id="cartSummary">سەبەتە بەتاڵە (0)</div>
-      <div class="sub" id="cartTotal">کۆ: $0</div>
+      <div id="cartSummary">هەڵبژێراو (0)</div>
+      <div class="sub" id="cartTotal" style="margin:0;">کۆ: خۆڕایی</div>
     </div>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <button class="clear-btn" id="clearBtn" type="button">سڕینەوە</button>
-      
-    </div>
+    <button class="clear-btn" id="clearBtn" type="button">سڕینەوە</button>
   </div>
 
   <script>
-    // ژمارەی وەتسئەپ بە کۆدی وڵات بەبێ (+) و سفر، بۆ نموونە: 9647500000000
-    
+    // بۆ وێنە: فۆڵدەرێکی images/ دروست بکە لە GitHub و ناوی وێنەکە لێرە بنووسە
     const ITEMS = [
-      { id: 1, name: "گۆڕینی شاشە (OLED)", cat: "شاشە", desc: "کوالێتی بەرز لەگەڵ تاقیکردنەوە", price: 45 },
-      { id: 2, name: "گۆڕینی پاتری ئەسڵی", cat: "پاتری", desc: "تەمەنی درێژ و بێ هەڵە", price: 20 },
-      { id: 3, name: "چاککردنەوەی IC شەحن", cat: "بۆرد", desc: "پشکنین و چاککردنەوەی سەرەکی", price: 35 },
-      { id: 4, name: "پاککردنەوە و خزمەتگوزاری گشتی", cat: "خزمەتگوزاری", desc: "سپیكەر، دەرگای شەحن و پشکنین", price: 10 }
+      {
+        id: 1,
+        name: "شاشەی iPhone 12 Pro - OLED",
+        cat: "شاشە",
+        desc: "کوالێتی بەرز، تاقیکراوە",
+        img: "images/iphone-12-pro-oled.jpg"
+      },
+      {
+        id: 2,
+        name: "شاشەی Honor X8c - LCD",
+        cat: "شاشە",
+        desc: "گونجاو و ڕوون",
+        img: "images/honor-x8c-lcd.jpg"
+      },
+      {
+        id: 3,
+        name: "پاتری Realme C30 - ئەسڵی",
+        cat: "پاتری",
+        desc: "تەمەنی درێژ و بێ هەڵە",
+        img: "images/realme-c30-bat.jpg"
+      },
+      {
+        id: 4,
+        name: "چاککردنەوەی IC شەحن",
+        cat: "بۆرد",
+        desc: "چاککردنەوەی سەرەکی",
+        img: "images/ic-repair.jpg"
+      }
     ];
 
-    const categories = ["هەمووی", ...new Set(ITEMS.map(i => i.cat))];
+    const CATEGORIES = ["هەمووی", "شاشە", "پاتری", "بۆرد", "خزمەتگوزاری"];
     let activeCat = "هەمووی";
     let query = "";
     const cart = {};
 
     const chipsEl = document.getElementById("chips");
     const listEl = document.getElementById("list");
-    const searchEl = document.getElementById("searchInput");
+    const searchEl = document.getElementById("search");
     const summaryEl = document.getElementById("cartSummary");
     const totalEl = document.getElementById("cartTotal");
-    const waLinkEl = document.getElementById("waLink");
     const clearBtnEl = document.getElementById("clearBtn");
 
     function renderChips() {
-      chipsEl.innerHTML = categories.map(c =>
-        `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
-      ).join("");
-      chipsEl.querySelectorAll(".chip").forEach(btn => {
-        btn.onclick = () => { activeCat = btn.dataset.cat; renderChips(); renderList(); };
-      });
+      chipsEl.innerHTML = "";
+      for (const cat of CATEGORIES) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (cat === activeCat ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => { activeCat = cat; renderChips(); renderList(); };
+        chipsEl.appendChild(b);
+      }
     }
 
     function renderList() {
-      const filtered = ITEMS.filter(item => {
-        const matchCat = activeCat === "هەمووی" || item.cat === activeCat;
-        const q = query.trim().toLowerCase();
-        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return matchCat && matchQ;
+      const q = query.trim().toLowerCase();
+      const filtered = ITEMS.filter(it => {
+        const okCat = activeCat === "هەمووی" || it.cat === activeCat;
+        const okQ = !q || (it.name + " " + it.desc + " " + it.cat).toLowerCase().includes(q);
+        return okCat && okQ;
       });
 
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="item"><p>هیچ بابەتێک نەدۆزرایەوە.</p></div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(item => `
-        <div class="item">
-          <div>
-            <h3>${item.name}</h3>
-            <p>${item.desc}</p>
-            <div class="price">خۆرايى</div>
+      listEl.innerHTML = filtered.length ? "" : '<p class="sub">هیچ بابەتێک نەدۆزرایەوە.</p>';
+      for (const it of filtered) {
+        const card = document.createElement("div");
+        card.className = "item";
+        card.innerHTML = `
+          <div class="item-left">
+            <img class="thumb" src="${it.img || ""}" alt="${it.name}" onerror="this.style.display='none'" />
+            <div>
+              <h3>${it.name}</h3>
+              <p>${it.desc}</p>
+              <div class="price">خۆڕایی</div>
+            </div>
           </div>
-          <button class="btn" data-id="${item.id}">زیادکردن</button>
-        </div>
-      `).join("");
-
-      listEl.querySelectorAll(".btn").forEach(btn => {
-        btn.onclick = () => {
-          const id = Number(btn.dataset.id);
-          cart[id] = (cart[id] || 0) + 1;
+          <button class="btn" type="button">زیادکردن</button>
+        `;
+        card.querySelector("button").onclick = () => {
+          cart[it.id] = (cart[it.id] || 0) + 1;
           updateCart();
         };
-      });
+        listEl.appendChild(card);
+      }
     }
 
     function updateCart() {
       let count = 0;
-      let total = 0;
-      const lines = ["سڵاو، دەمەوێت داواکاری ئەم بابەتانە بکەم:"];
-
-      for (const [idStr, qty] of Object.entries(cart)) {
-        const item = ITEMS.find(i => i.id === Number(idStr));
-        if (!item || qty <= 0) continue;
-        count += qty;
-        total += item.price * qty;
-        lines.push(`• ${item.name} × ${qty} (خۆڕایی)`);
-      }
-
-      summaryEl.textContent = count ? `هەڵبژێراو (${count})` : "سەبەتە بەتاڵە (0)";
+      for (const k of Object.keys(cart)) count += cart[k];
+      summaryEl.textContent = `هەڵبژێراو (${count})`;
       totalEl.textContent = "کۆ: خۆڕایی";
-
-      if (!count) {
-        
-      } else {
-        lines.push("کۆی گشتی: خۆڕایی");
-      
-      }
     }
 
     searchEl.oninput = (e) => { query = e.target.value; renderList(); };
