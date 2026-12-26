@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>بەرنامەی خزمەتگوزاری و پارچە</title>
   <style>
     :root {
@@ -19,46 +21,41 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 16px 16px 90px;
+      padding: 16px 16px 110px;
     }
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      gap: 10px;
     }
-    h1 { font-size: 1.2rem; margin: 0; }
-    .badge {
-      font-size: 0.75rem;
-      background: rgba(34, 197, 94, 0.15);
-      color: #86efac;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .search-box {
+    h1 { font-size: 1.15rem; margin: 0; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .search {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-size: 0.95rem;
       margin-bottom: 12px;
+      outline: none;
     }
-    .filters {
+    .chips {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
     }
     .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      padding: 7px 14px;
-      border-radius: 999px;
       font-size: 0.85rem;
       white-space: nowrap;
       cursor: pointer;
@@ -82,9 +79,174 @@
     }
     .item h3 { margin: 0 0 4px; font-size: 1rem; }
     .item p { margin: 0; color: var(--muted); font-size: 0.85rem; }
-    .price { font-weight: 700; color: #4ade80; margin-top: 6px; font-size: 0.9rem; }
+    .price { font-weight: 700; color: #4ade80; margin-top: 6px; font-size: 0.92rem; }
     .btn {
       background: var(--accent);
       color: #052e16;
       border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0b1220;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .wa-btn {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 800;
+      cursor: pointer;
       text-decoration: none;
+    }
+    .clear-btn {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>کاتەلۆگی پارچە و خزمەتگوزاری</h1>
+      <div class="sub">هەڵبژاردنی خێرا و ناردنی داواکاری بۆ وەتسئەپ</div>
+    </div>
+  </header>
+
+  <input id="searchInput" class="search" type="search" placeholder="گەڕان بۆ شاشە، پاتری، چاککردنەوە..." />
+
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"></div>
+
+  <div class="cart-bar">
+    <div>
+      <div id="cartSummary">سەبەتە بەتاڵە (0)</div>
+      <div class="sub" id="cartTotal">کۆ: $0</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="clear-btn" id="clearBtn" type="button">سڕینەوە</button>
+      <a class="wa-btn" id="waLink" href="#" target="_blank" rel="noopener">وەتسئەپ</a>
+    </div>
+  </div>
+
+  <script>
+    // ژمارەی وەتسئەپ بە کۆدی وڵات بەبێ (+) و سفر، بۆ نموونە: 9647500000000
+    const WHATSAPP_NUMBER = "9647506293704";
+
+    const ITEMS = [
+      { id: 1, name: "گۆڕینی شاشە (OLED)", cat: "شاشە", desc: "کوالێتی بەرز لەگەڵ تاقیکردنەوە", price: 45 },
+      { id: 2, name: "گۆڕینی پاتری ئەسڵی", cat: "پاتری", desc: "تەمەنی درێژ و بێ هەڵە", price: 20 },
+      { id: 3, name: "چاککردنەوەی IC شەحن", cat: "بۆرد", desc: "پشکنین و چاککردنەوەی سەرەکی", price: 35 },
+      { id: 4, name: "پاککردنەوە و خزمەتگوزاری گشتی", cat: "خزمەتگوزاری", desc: "سپیكەر، دەرگای شەحن و پشکنین", price: 10 }
+    ];
+
+    const categories = ["هەمووی", ...new Set(ITEMS.map(i => i.cat))];
+    let activeCat = "هەمووی";
+    let query = "";
+    const cart = {};
+
+    const chipsEl = document.getElementById("chips");
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("searchInput");
+    const summaryEl = document.getElementById("cartSummary");
+    const totalEl = document.getElementById("cartTotal");
+    const waLinkEl = document.getElementById("waLink");
+    const clearBtnEl = document.getElementById("clearBtn");
+
+    function renderChips() {
+      chipsEl.innerHTML = categories.map(c =>
+        `<button class="chip ${c === activeCat ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      chipsEl.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => { activeCat = btn.dataset.cat; renderChips(); renderList(); };
+      });
+    }
+
+    function renderList() {
+      const filtered = ITEMS.filter(item => {
+        const matchCat = activeCat === "هەمووی" || item.cat === activeCat;
+        const q = query.trim().toLowerCase();
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="item"><p>هیچ بابەتێک نەدۆزرایەوە.</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => `
+        <div class="item">
+          <div>
+            <h3>${item.name}</h3>
+            <p>${item.desc}</p>
+            <div class="price">$${item.price}</div>
+          </div>
+          <button class="btn" data-id="${item.id}">زیادکردن</button>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".btn").forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.id);
+          cart[id] = (cart[id] || 0) + 1;
+          updateCart();
+        };
+      });
+    }
+
+    function updateCart() {
+      let count = 0;
+      let total = 0;
+      const lines = ["سڵاو، دەمەوێت داواکاری ئەم بابەتانە بکەم:"];
+
+      for (const [idStr, qty] of Object.entries(cart)) {
+        const item = ITEMS.find(i => i.id === Number(idStr));
+        if (!item || qty <= 0) continue;
+        count += qty;
+        total += item.price * qty;
+        lines.push(`• ${item.name} × ${qty} ($${item.price * qty})`);
+      }
+
+      summaryEl.textContent = count ? `هەڵبژێراو (${count})` : "سەبەتە بەتاڵە (0)";
+      totalEl.textContent = `کۆ: $${total}`;
+
+      if (!count) {
+        waLinkEl.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+      } else {
+        lines.push(`کۆی گشتی: $${total}`);
+        waLinkEl.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      }
+    }
+
+    searchEl.oninput = (e) => { query = e.target.value; renderList(); };
+    clearBtnEl.onclick = () => {
+      for (const k of Object.keys(cart)) delete cart[k];
+      updateCart();
+    };
+
+    renderChips();
+    renderList();
+    updateCart();
+  </script>
+</body>
+</html>
