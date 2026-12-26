@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="utf-8" />
@@ -38,21 +38,23 @@
       text-align: center;
     }
     .main-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
       margin-bottom: 18px;
     }
     .big-btn {
+      width: 100%;
       background: var(--card);
       color: var(--text);
       border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 12px;
-      font-size: 20px;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 17px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
+      text-align: center;
     }
     .big-btn.active {
       background: var(--accent);
@@ -73,8 +75,8 @@
       color: var(--text);
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      padding: 13px 10px;
-      font-size: 16px;
+      padding: 12px 10px;
+      font-size: 15.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -125,83 +127,4 @@
 
     <div class="brand-btns" id="brandBtns">
       <button class="brand-btn" id="btnIphone" type="button">ئایفۆن</button>
-      <button class="brand-btn" id="btnGalaxy" type="button">گالاکسی</button>
-    </div>
-
-    <div class="list" id="list"></div>
-
-    <div class="note">
-      بۆ داواکردن و گۆڕین، سەردانی دوکان بکە.
-    </div>
-  </div>
-
-  <script>
-    const DATA = {
-      screen: {
-        iphone: [
-          { name: "iPhone 11", info: "LCD / ئەسڵی" },
-          { name: "iPhone 12 / 12 Pro", info: "OLED" },
-          { name: "iPhone 13 Pro Max", info: "OLED" }
-        ],
-        galaxy: [
-          { name: "Galaxy A13 4G", info: "LCD" },
-          { name: "Galaxy A54", info: "OLED" },
-          { name: "Galaxy S23 Ultra", info: "OLED ئەسڵی" }
-        ]
-      },
-      battery: {
-        iphone: [
-          { name: "iPhone 11", info: "پاتری ئەسڵی" },
-          { name: "iPhone 12 Pro", info: "پاتری ئەسڵی" },
-          { name: "iPhone 13", info: "پاتری ئەسڵی" }
-        ],
-        galaxy: [
-          { name: "Galaxy A12 / A13", info: "پاتری ئەسڵی" },
-          { name: "Galaxy A52", info: "پاتری ئەسڵی" },
-          { name: "Galaxy S22 Ultra", info: "پاتری ئەسڵی" }
-        ]
-      }
-    };
-
-    let selectedType = "";
-    let selectedBrand = "";
-
-    const btnScreen = document.getElementById("btnScreen");
-    const btnBattery = document.getElementById("btnBattery");
-    const brandBtns = document.getElementById("brandBtns");
-    const btnIphone = document.getElementById("btnIphone");
-    const btnGalaxy = document.getElementById("btnGalaxy");
-    const listEl = document.getElementById("list");
-
-    function selectType(type) {
-      selectedType = type;
-      selectedBrand = "";
-      btnScreen.classList.toggle("active", type === "screen");
-      btnBattery.classList.toggle("active", type === "battery");
-      btnIphone.classList.remove("active");
-      btnGalaxy.classList.remove("active");
-      brandBtns.classList.add("show");
-      listEl.innerHTML = "";
-    }
-
-    function selectBrand(brand) {
-      selectedBrand = brand;
-      btnIphone.classList.toggle("active", brand === "iphone");
-      btnGalaxy.classList.toggle("active", brand === "galaxy");
-
-      const items = DATA[selectedType][selectedBrand] || [];
-      listEl.innerHTML = items.map(it => `
-        <div class="item">
-          <h3>${it.name}</h3>
-          <p>${it.info}</p>
-        </div>
-      `).join("");
-    }
-
-    btnScreen.onclick = () => selectType("screen");
-    btnBattery.onclick = () => selectType("battery");
-    btnIphone.onclick = () => selectBrand("iphone");
-    btnGalaxy.onclick = () => selectBrand("galaxy");
-  </script>
-</body>
-</html>
+      <button class="brand-btn" id="btn
