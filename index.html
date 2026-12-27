@@ -68,7 +68,6 @@
       z-index: 1;
     }
 
-    /* شاشة تسجيل الدخول */
     .login-card {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
@@ -129,7 +128,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .lang-btn {
@@ -148,6 +147,35 @@
       border-color: var(--neon-cyan);
       background: rgba(0, 136, 255, 0.28);
       box-shadow: 0 0 14px rgba(0, 168, 255, 0.4);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: rgba(3, 12, 32, 0.65);
+      padding: 4px;
+      border-radius: 16px;
+      border: 1px solid rgba(115, 200, 255, 0.2);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-tab.active {
+      background: rgba(0, 136, 255, 0.35);
+      color: #fff;
+      border: 1px solid rgba(46, 197, 255, 0.45);
     }
 
     .field {
@@ -180,18 +208,69 @@
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 4px;
       box-shadow: 0 6px 24px rgba(0, 153, 255, 0.4);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(115, 200, 255, 0.22);
+    }
+
+    .oauth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-oauth {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(115, 200, 255, 0.32);
+      background: rgba(3, 12, 32, 0.82);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-oauth:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 136, 255, 0.2);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      min-height: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: #7dd3fc;
     }
 
     .footer-note {
       text-align: center;
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    /* شاشة ما بعد تسجيل الدخول: الشعار فقط */
     .post-login {
       display: none;
       min-height: 85vh;
@@ -267,26 +346,39 @@
       </div>
 
       <div class="lang-bar">
-        <button class="lang-btn active" data-lang="ckb" onclick="setLang('ckb')">کوردی</button>
-        <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">عربي</button>
-        <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+        <button class="lang-btn active" type="button" data-lang="ckb" onclick="setLang('ckb')">کوردی</button>
+        <button class="lang-btn" type="button" data-lang="ar" onclick="setLang('ar')">عربي</button>
+        <button class="lang-btn" type="button" data-lang="en" onclick="setLang('en')">English</button>
       </div>
 
-      <form onsubmit="handleLogin(event)">
+      <div class="mode-tabs">
+        <button class="mode-tab active" type="button" id="tabLogin" onclick="setMode('login')">چوونەژوورەوە</button>
+        <button class="mode-tab" type="button" id="tabSignup" onclick="setMode('signup')">دروستکردنی ئەکاونت</button>
+      </div>
+
+      <form id="authForm">
         <div class="field">
           <input id="emailInput" type="email" required placeholder="ئیمەیڵ" />
         </div>
         <div class="field">
-          <input id="passInput" type="password" required placeholder="وشەی نهێنی" />
+          <input id="passInput" type="password" required minlength="6" placeholder="وشەی نهێنی" />
         </div>
-        <button class="btn-primary" id="loginBtn" type="submit">چوونەژوورەوە</button>
+        <button class="btn-primary" id="submitBtn" type="submit">چوونەژوورەوە</button>
       </form>
 
+      <div class="divider" id="orDivider">یان</div>
+
+      <div class="oauth-grid">
+        <button class="btn-oauth" type="button" id="googleBtn">Google</button>
+        <button class="btn-oauth" type="button" id="appleBtn">Apple ID</button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
       <div class="footer-note">© 2026 AMIR SAMIR</div>
     </section>
 
     <section class="post-login" id="postLoginScreen">
-      <button class="logout-tiny" id="logoutBtn" onclick="handleLogout()">دەرچوون</button>
+      <button class="logout-tiny" id="logoutBtn" type="button">دەرچوون</button>
       <div class="logo-only">
         <div class="brand-badge">
           <div class="brand-crown">👑</div>
@@ -297,59 +389,165 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      OAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+    // زانیارییەکانی پڕۆژەی Firebase لێرە دابنێ
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    let currentLang = "ckb";
+    let currentMode = "login"; // "login" | "signup"
+
     const i18n = {
       ckb: {
         dir: "rtl",
         lang: "ckb",
         email: "ئیمەیڵ",
         pass: "وشەی نهێنی",
-        login: "چوونەژوورەوە",
-        logout: "دەرچوون"
+        tabLogin: "چوونەژوورەوە",
+        tabSignup: "دروستکردنی ئەکاونت",
+        submitLogin: "چوونەژوورەوە",
+        submitSignup: "دروستکردنی ئەکاونت",
+        or: "یان",
+        logout: "دەرچوون",
+        created: "ئەکاونت بە سەرکەوتوویی دروست کرا."
       },
       ar: {
         dir: "rtl",
         lang: "ar",
         email: "البريد الإلكتروني",
         pass: "كلمة المرور",
-        login: "تسجيل الدخول",
-        logout: "خروج"
+        tabLogin: "تسجيل الدخول",
+        tabSignup: "إنشاء حساب",
+        submitLogin: "تسجيل الدخول",
+        submitSignup: "إنشاء حساب",
+        or: "أو",
+        logout: "خروج",
+        created: "تم إنشاء الحساب بنجاح."
       },
       en: {
         dir: "ltr",
         lang: "en",
         email: "Email",
         pass: "Password",
-        login: "Login",
-        logout: "Logout"
+        tabLogin: "Login",
+        tabSignup: "Create Account",
+        submitLogin: "Login",
+        submitSignup: "Create Account",
+        or: "OR",
+        logout: "Logout",
+        created: "Account created successfully."
       }
     };
 
-    function setLang(lang) {
-      const cfg = i18n[lang] || i18n.ckb;
+    const statusMsg = document.getElementById("statusMsg");
+    const loginScreen = document.getElementById("loginScreen");
+    const postLoginScreen = document.getElementById("postLoginScreen");
+
+    function renderUI() {
+      const cfg = i18n[currentLang] || i18n.ckb;
       document.documentElement.lang = cfg.lang;
       document.documentElement.dir = cfg.dir;
 
       document.getElementById("emailInput").placeholder = cfg.email;
       document.getElementById("passInput").placeholder = cfg.pass;
-      document.getElementById("loginBtn").textContent = cfg.login;
+      document.getElementById("tabLogin").textContent = cfg.tabLogin;
+      document.getElementById("tabSignup").textContent = cfg.tabSignup;
+      document.getElementById("orDivider").textContent = cfg.or;
       document.getElementById("logoutBtn").textContent = cfg.logout;
+      document.getElementById("submitBtn").textContent =
+        currentMode === "signup" ? cfg.submitSignup : cfg.submitLogin;
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.lang === lang);
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
       });
+
+      document.getElementById("tabLogin").classList.toggle("active", currentMode === "login");
+      document.getElementById("tabSignup").classList.toggle("active", currentMode === "signup");
     }
 
-    function handleLogin(e) {
+    window.setLang = function (lang) {
+      currentLang = lang;
+      renderUI();
+    };
+
+    window.setMode = function (mode) {
+      currentMode = mode;
+      statusMsg.textContent = "";
+      renderUI();
+    };
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("postLoginScreen").classList.add("active");
-    }
+      statusMsg.textContent = "";
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passInput").value;
 
-    function handleLogout() {
-      document.getElementById("postLoginScreen").classList.remove("active");
-      document.getElementById("loginScreen").style.display = "block";
-    }
+      try {
+        if (currentMode === "signup") {
+          await createUserWithEmailAndPassword(auth, email, password);
+          statusMsg.textContent = i18n[currentLang].created;
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      statusMsg.textContent = "";
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("appleBtn").addEventListener("click", async () => {
+      statusMsg.textContent = "";
+      try {
+        const provider = new OAuthProvider("apple.com");
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        statusMsg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginScreen.style.display = "none";
+        postLoginScreen.classList.add("active");
+      } else {
+        postLoginScreen.classList.remove("active");
+        loginScreen.style.display = "block";
+      }
+    });
+
+    renderUI();
   </script>
 </body>
 </html>
