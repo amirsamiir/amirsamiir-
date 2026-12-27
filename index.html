@@ -1,24 +1,159 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AMIR SAMIIR</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: #ffffff;
-      background: linear-gradient(180deg, #07193d 0%, #163a8a 48%, #0b1730 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 26px 16px 18px;
-    }
-    .top-brand { text-align: center; margin-bottom: 16px; }
-    .logo-box {
-      width: 78px; height: 78px; margin: 0 auto 10px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.14
+import 'package:flutter/material.dart';
+
+enum AppLang { ku, ar, en }
+
+void main() => runApp(const PartsMatchApp());
+
+class PartsMatchApp extends StatefulWidget {
+  const PartsMatchApp({super.key});
+  @override
+  State<PartsMatchApp> createState() => _PartsMatchAppState();
+}
+
+class _PartsMatchAppState extends State<PartsMatchApp> {
+  AppLang lang = AppLang.ku;
+  bool loggedIn = false;
+
+  TextDirection get dir => lang == AppLang.en ? TextDirection.ltr : TextDirection.rtl;
+
+  String t(String ku, String ar, String en) =>
+      lang == AppLang.ku ? ku : (lang == AppLang.ar ? ar : en);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4B168A)),
+        useMaterial3: true,
+      ),
+      home: Directionality(
+        textDirection: dir,
+        child: loggedIn
+            ? HomeScreen(lang: lang, onLangChange: (l) => setState(() => lang = l), t: t)
+            : LoginScreen(
+                lang: lang,
+                onLangChange: (l) => setState(() => lang = l),
+                onLogin: () => setState(() => loggedIn = true),
+                t: t,
+              ),
+      ),
+    );
+  }
+}
+
+Widget langDropdown(AppLang lang, ValueChanged<AppLang> onChanged) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.15),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Colors.white30),
+    ),
+    child: DropdownButtonHideUnderline(
+      child: DropdownButton<AppLang>(
+        value: lang,
+        dropdownColor: const Color(0xFF340D63),
+        icon: const Icon(Icons.language, color: Colors.white, size: 18),
+        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        items: const [
+          DropdownMenuItem(value: AppLang.ku, child: Text('کوردی')),
+          DropdownMenuItem(value: AppLang.ar, child: Text('العربية')),
+          DropdownMenuItem(value: AppLang.en, child: Text('English')),
+        ],
+        onChanged: (v) {
+          if (v != null) onChanged(v);
+        },
+      ),
+    ),
+  );
+}
+
+class LoginScreen extends StatelessWidget {
+  final AppLang lang;
+  final ValueChanged<AppLang> onLangChange;
+  final VoidCallback onLogin;
+  final String Function(String, String, String) t;
+
+  const LoginScreen({
+    super.key,
+    required this.lang,
+    required this.onLangChange,
+    required this.onLogin,
+    required this.t,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF2D0B57),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: langDropdown(lang, onLangChange))],
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(t('چوونە ژوورەوە', 'تسجيل الدخول', 'Sign In'),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                TextField(decoration: InputDecoration(labelText: t('ئیمەیڵ', 'البريد الإلكتروني', 'Email'), border: const OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextField(obscureText: true, decoration: InputDecoration(labelText: t('وشەی نهێنی', 'كلمة المرور', 'Password'), border: const OutlineInputBorder())),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton(
+                    onPressed: onLogin,
+                    child: Text(t('چوونەژوورەوە', 'دخول', 'Login')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  final AppLang lang;
+  final ValueChanged<AppLang> onLangChange;
+  final String Function(String, String, String) t;
+
+  const HomeScreen({super.key, required this.lang, required this.onLangChange, required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      t('پاترییەکان', 'البطاريات', 'Batteries'),
+      t('گونجاندنی شاشە', 'توافق الشاشات', 'Screen Compatibility'),
+      t('لاسیکی شاشە', 'لاصق الشاشة', 'Screen Protectors'),
+      t('پۆرتی شەحن CC', 'منفذ الشحن CC', 'Charging Ports'),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF2D0B57),
+        title: Text(t('گونجاندنی پارچە', 'توافق القطع', 'Parts Match'), style: const TextStyle(color: Colors.white)),
+        actions: [Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: langDropdown(lang, onLangChange))],
+      ),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12),
+        itemCount: items.length,
+        itemBuilder: (_, i) => Card(
+          child: Center(child: Text(items[i], style: const TextStyle(fontWeight: FontWeight.bold))),
+        ),
+      ),
+    );
+  }
+}
