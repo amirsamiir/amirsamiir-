@@ -1,355 +1,207 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>پارچە بەردەستەکان</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMIR Match</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --panel: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --border: #334155;
+      --bg: #0f131a;
+      --card: #181f2c;
+      --card2: #20293a;
+      --text: #f3f6fb;
+      --muted: #9aa6b8;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --border: #2a3548;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px 16px 40px;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15,19,26,0.95); backdrop-filter: blur(8px);
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
     }
-    .container { max-width: 520px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 21px; text-align: center; }
-    .sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; text-align: center; }
-    .sections { display: flex; flex-direction: column; gap: 10px; }
-    .section-box {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--card);
+    .brand-title { font-weight: 800; font-size: 18px; letter-spacing: 0.4px; }
+    .pill { background: var(--card2); color: var(--muted); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+    .container { padding: 14px; max-width: 720px; margin: auto; }
+    .banner {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      border: 1px solid #3b82f655; border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
-    .big-btn {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: none;
-      padding: 13px 16px;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .banner h3 { margin: 0 0 6px; font-size: 16px; }
+    .banner p { margin: 0; color: #dbeafe; font-size: 13px; }
+    .grid-cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .cat-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      border-radius: 14px; padding: 14px; text-align: right; cursor: pointer;
     }
-    .big-btn.active { background: var(--accent); color: #052e16; }
-    .section-left, .brand-left { display: flex; align-items: center; gap: 10px; }
-    .collapse {
-      display: none;
-      padding: 10px;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
-      gap: 8px;
-      flex-direction: column;
+    .cat-btn.active { border-color: var(--accent); background: #1e293b; }
+    .cat-btn strong { display: block; font-size: 15px; }
+    .cat-btn span { color: var(--muted); font-size: 12px; }
+    .search-box {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 15px; margin-bottom: 10px;
     }
-    .collapse.show { display: flex; }
-    .brand-btn {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .brands { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; cursor: pointer;
     }
-    .brand-btn.active { border-color: var(--accent); color: #4ade80; }
-    .brand-icon {
-      width: 24px; height: 24px;
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+    .chip.active { background: var(--accent); border-color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
     }
-    .models { display: none; flex-direction: column; gap: 6px; padding: 4px 2px 2px; }
-    .models.show { display: flex; }
-    .model-item {
-      display: flex; align-items: center; gap: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .models { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .model-tag {
+      background: var(--card2); border: 1px solid var(--border);
+      padding: 5px 9px; border-radius: 8px; font-size: 12px;
     }
-    .model-thumb {
-      width: 44px; height: 44px;
-      border-radius: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      display: inline-flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+    .note { color: var(--muted); font-size: 13px; margin: 0; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
     }
-    .model-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .model-item h3 { margin: 0 0 2px; font-size: 14.5px; }
-    .model-item p { margin: 0; color: var(--muted); font-size: 12.5px; }
-    .note {
-      margin-top: 22px; padding: 12px; border-radius: 12px;
-      background: var(--panel); border: 1px solid var(--border);
-      color: var(--muted); font-size: 13px; text-align: center;
+    .btn-sm { padding: 6px 10px; font-size: 12px; background: var(--card2); border: 1px solid var(--border); }
+    .field { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2); color: var(--text); margin-bottom: 10px; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
     }
+    nav button {
+      background: none; border: none; color: var(--muted); padding: 12px 4px; font-size: 12px; cursor: pointer;
+    }
+    nav button.active { color: var(--text); font-weight: 700; border-top: 2px solid var(--accent); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>پارچە بەردەستەکان</h1>
-    <p class="sub">لەسەر شاشە، پاتری یان بۆرد دابگرە بۆ کردنەوەی جۆرەکان</p>
+  <header>
+    <div class="brand-title">AMIR Match</div>
+    <span class="pill" id="countPill">0 گرووپ</span>
+  </header>
 
-    <div class="sections">
-      <div class="section-box">
-        <button class="big-btn" id="btnScreen" type="button">
-          <span>شاشە</span>
-          <span id="arrowScreen">+</span>
-        </button>
-        <div class="collapse" id="panelScreen">
-          <button class="brand-btn" data-type="screen" data-brand="iphone" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="iphone"></span><span>iPhone</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-screen-iphone"></div>
-          <button class="brand-btn" data-type="screen" data-brand="galaxy" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="galaxy"></span><span>Galaxy</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-screen-galaxy"></div>
-        </div>
+  <main class="container">
+    <!-- TAB 1: HOME / MATCH -->
+    <section id="tab-home">
+      <div class="banner">
+        <h3>تەوافوقی پارچەی مۆبایل</h3>
+        <p>بەشێک هەڵبژێرە، مۆدێل بنووسە، و گرووپە گونجاوەکان ببینە.</p>
       </div>
 
-      <div class="section-box">
-        <button class="big-btn" id="btnBattery" type="button">
-          <span>پاتری</span>
-          <span id="arrowBattery">+</span>
-        </button>
-        <div class="collapse" id="panelBattery">
-          <button class="brand-btn" data-type="battery" data-brand="iphone" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="iphone"></span><span>iPhone</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-battery-iphone"></div>
-          <button class="brand-btn" data-type="battery" data-brand="galaxy" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="galaxy"></span><span>Galaxy</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-battery-galaxy"></div>
-          <button class="brand-btn" data-type="battery" data-brand="vivo" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="vivo"></span><span>Vivo</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-battery-vivo"></div>
-          <button class="brand-btn" data-type="battery" data-brand="redmi" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="redmi"></span><span>Redmi</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-battery-redmi"></div>
-        </div>
-      </div>
+      <div class="grid-cats" id="catGrid"></div>
 
-      <div class="section-box">
-        <button class="big-btn" id="btnBoard" type="button">
-          <span class="section-left">
-            <span class="brand-icon" data-logo="board"></span>
-            <span>بۆرد</span>
-          </span>
-          <span id="arrowBoard">+</span>
-        </button>
-        <div class="collapse" id="panelBoard">
-          <button class="brand-btn" data-type="board" data-brand="iphone" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="iphone"></span><span>iPhone</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-board-iphone"></div>
-          <button class="brand-btn" data-type="board" data-brand="galaxy" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="galaxy"></span><span>Galaxy</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-board-galaxy"></div>
-          <button class="brand-btn" data-type="board" data-brand="vivo" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="vivo"></span><span>Vivo</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-board-vivo"></div>
-          <button class="brand-btn" data-type="board" data-brand="redmi" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="redmi"></span><span>Redmi</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-board-redmi"></div>
-          <button class="brand-btn" data-type="board" data-brand="other" type="button">
-            <span class="brand-left"><span class="brand-icon" data-logo="other"></span><span>هەموو جۆرە مۆبایلەکانی تر</span></span>
-            <span>▾</span>
-          </button>
-          <div class="models" id="models-board-other"></div>
-        </div>
-      </div>
-    </div>
+      <input id="searchInput" class="search-box" placeholder="گەڕان بە ناوی مۆدێل (وەک A32، Redmi، iPhone)..." />
+      <div class="brands" id="brandChips"></div>
+      <div id="resultsList"></div>
+    </section>
 
-    <div class="note">بۆ بینین و گۆڕین، سەردانی دوکان بکە.</div>
-  </div>
+    <!-- TAB 2: FAVORITES -->
+    <section id="tab-favs" class="hidden">
+      <h3>دڵخوازەکان</h3>
+      <div id="favsList"></div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">مێژووی گەڕان</h3>
+        <button class="btn btn-sm" onclick="clearHistory()">سڕینەوە</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- TAB 4: ADD / EXPORT -->
+    <section id="tab-add" class="hidden">
+      <h3>زیادکردنی گرووپی نوێ</h3>
+      <select id="newBrand" class="field">
+        <option>Samsung</option>
+        <option>Xiaomi</option>
+        <option>Apple</option>
+        <option>Realme</option>
+        <option>Honor</option>
+        <option>Tecno</option>
+      </select>
+      <select id="newCat" class="field">
+        <option value="screen">شاشە (LCD)</option>
+        <option value="battery">پاتری</option>
+        <option value="cc">دەرچەی شەحن (CC)</option>
+        <option value="adhesive">لکێنەر</option>
+      </select>
+      <input id="newTitle" class="field" placeholder="ناوی گرووپ (بۆ نموونە: Group A13 4G)" />
+      <input id="newModels" class="field" placeholder="مۆدێلە گونجاوەکان بە کۆما جیا بکەرەوە (A13 4G, A04s)" />
+      <textarea id="newNote" class="field" rows="3" placeholder="تێبینی تەکنیکار..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="addCustomGroup()">زیادکردن بۆ ئەپ</button>
+        <button class="btn btn-sm" onclick="downloadJson()">داگرتنی parts.json بۆ GitHub</button>
+      </div>
+      <p class="note" style="margin-top:10px;">
+        بۆ ئەوەی بۆ هەموو کەس بمێنێتەوە، فایلی <b>parts.json</b> دابگرە و لە GitHub جێگەی فایلی <code>data/parts.json</code> بگرەوە.
+      </p>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" data-tab="home" onclick="switchTab('home', this)">سەرەکی</button>
+    <button data-tab="favs" onclick="switchTab('favs', this)">دڵخواز</button>
+    <button data-tab="history" onclick="switchTab('history', this)">مێژوو</button>
+    <button data-tab="add" onclick="switchTab('add', this)">زیادکردن</button>
+  </nav>
 
   <script>
-    (function () {
-      const LOGOS = {
-        iphone: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>`,
-        galaxy: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#60a5fa" stroke-width="2"><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-18 12 12)"/><circle cx="12" cy="12" r="2.2" fill="#60a5fa" stroke="none"/></svg>`,
-        vivo: `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:18px;border-radius:5px;background:#2563eb;color:#fff;font-size:9px;font-weight:800;">vivo</span>`,
-        redmi: `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:18px;border-radius:5px;background:#ea580c;color:#fff;font-size:8.5px;font-weight:800;">MI</span>`,
-        board: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="0.8"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
-        other: `<span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:18px;border-radius:5px;background:#475569;color:#fff;font-size:10px;font-weight:800;">+</span>`
-      };
+    const CATS = [
+      { id: 'all', name: 'هەموو بەشەکان', sub: 'گشتی' },
+      { id: 'screen', name: 'شاشە', sub: 'LCD / AMOLED' },
+      { id: 'battery', name: 'پاتری', sub: 'Battery' },
+      { id: 'cc', name: 'دەرچەی شەحن', sub: 'Charging Board' },
+      { id: 'adhesive', name: 'لکێنەر', sub: 'Glue / Tape' }
+    ];
 
-      function boardCardSvg(label, accent) {
-        return `<svg viewBox="0 0 44 44" width="36" height="36"><rect x="8" y="4" width="28" height="36" rx="5" fill="#1e293b" stroke="${accent}" stroke-width="1.8"/><rect x="13" y="20" width="18" height="8" rx="1.6" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/><text x="22" y="36.5" text-anchor="middle" fill="#e2e8f0" font-size="7" font-weight="700" font-family="system-ui,sans-serif">${label}</text></svg>`;
+    let allGroups = [];
+    let selectedCat = 'all';
+    let selectedBrand = 'ALL';
+    let favs = JSON.parse(localStorage.getItem('amir_favs') || '[]');
+    let history = JSON.parse(localStorage.getItem('amir_history') || '[]');
+
+    async function init() {
+      try {
+        const res = await fetch('data/parts.json');
+        const baseData = await res.json();
+        const extraData = JSON.parse(localStorage.getItem('amir_custom_parts') || '[]');
+        allGroups = [...extraData, ...baseData];
+      } catch {
+        allGroups = JSON.parse(localStorage.getItem('amir_custom_parts') || '[]');
       }
+      renderCats();
+      renderBrands();
+      renderResults();
+      renderFavs();
+      renderHistory();
+    }
 
-      const IPHONE_BOARD_MODELS = [
-        { name: "iPhone 7 / 7 Plus", info: "بۆردی ئایفۆن 7", img: "images/iphone-7.jpg", svg: boardCardSvg("7", "#94a3b8") },
-        { name: "iPhone 8 / 8 Plus", info: "بۆردی ئایفۆن 8", img: "images/iphone-8.jpg", svg: boardCardSvg("8", "#94a3b8") },
-        { name: "iPhone X", info: "بۆردی ئایفۆن X", img: "images/iphone-x.jpg", svg: boardCardSvg("X", "#38bdf8") },
-        { name: "iPhone XR", info: "بۆردی ئایفۆن XR", img: "images/iphone-xr.jpg", svg: boardCardSvg("XR", "#60a5fa") },
-        { name: "iPhone XS / XS Max", info: "بۆردی ئایفۆن XS", img: "images/iphone-xs.jpg", svg: boardCardSvg("XS", "#38bdf8") },
-        { name: "iPhone 11", info: "بۆردی ئایفۆن 11", img: "images/iphone-11.jpg", svg: boardCardSvg("11", "#4ade80") },
-        { name: "iPhone 11 Pro / Pro Max", info: "بۆردی ئایفۆن 11 Pro", img: "images/iphone-11pro.jpg", svg: boardCardSvg("11P", "#4ade80") },
-        { name: "iPhone 12 / 12 mini", info: "بۆردی ئایفۆن 12", img: "images/iphone-12.jpg", svg: boardCardSvg("12", "#38bdf8") },
-        { name: "iPhone 12 Pro / Pro Max", info: "بۆردی ئایفۆن 12 Pro", img: "images/iphone-12pro.jpg", svg: boardCardSvg("12P", "#38bdf8") },
-        { name: "iPhone 13 / 13 mini", info: "بۆردی ئایفۆن 13", img: "images/iphone-13.jpg", svg: boardCardSvg("13", "#a78bfa") },
-        { name: "iPhone 13 Pro / Pro Max", info: "بۆردی ئایفۆن 13 Pro", img: "images/iphone-13pro.jpg", svg: boardCardSvg("13P", "#a78bfa") },
-        { name: "iPhone 14 / 14 Plus", info: "بۆردی ئایفۆن 14", img: "images/iphone-14.jpg", svg: boardCardSvg("14", "#f472b6") },
-        { name: "iPhone 14 Pro / Pro Max", info: "بۆردی ئایفۆن 14 Pro", img: "images/iphone-14pro.jpg", svg: boardCardSvg("14P", "#f472b6") },
-        { name: "iPhone 15 / 15 Plus", info: "بۆردی ئایفۆن 15", img: "images/iphone-15.jpg", svg: boardCardSvg("15", "#f59e0b") },
-        { name: "iPhone 15 Pro / Pro Max", info: "بۆردی ئایفۆن 15 Pro", img: "images/iphone-15pro.jpg", svg: boardCardSvg("15P", "#f59e0b") }
-      ];
+    function renderCats() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = CATS.map(c => `
+        <button class="cat-btn ${selectedCat === c.id ? 'active' : ''}" onclick="pickCat('${c.id}')">
+          <strong>${c.name}</strong>
+          <span>${c.sub}</span>
+        </button>
+      `).join('');
+    }
 
-      const DATA = {
-        screen: {
-          iphone: [
-            { name: "iPhone 11", info: "LCD / ئەسڵی" },
-            { name: "iPhone 12 / 12 Pro", info: "OLED" },
-            { name: "iPhone 13 Pro Max", info: "OLED" }
-          ],
-          galaxy: [
-            { name: "Galaxy A13 4G", info: "LCD" },
-            { name: "Galaxy A54", info: "OLED" },
-            { name: "Galaxy S23 Ultra", info: "OLED ئەسڵی" }
-          ]
-        },
-        battery: {
-          iphone: [
-            { name: "جۆری ئەسڵی (Original)", info: "بێ هەڵە و تەمەنی درێژ" },
-            { name: "جۆری OEM", info: "کوالێتی باش" }
-          ],
-          galaxy: [
-            { name: "Service Pack", info: "کوالێتی کارگەیی" },
-            { name: "Compatible", info: "بۆ زنجیرەکانی A و S" }
-          ],
-          vivo: [{ name: "جۆری بەردەست", info: "بەپێی مۆدێلی ناو دوکان" }],
-          redmi: [{ name: "جۆری بەردەست", info: "بەپێی مۆدێلی ناو دوکان" }]
-        },
-        board: {
-          iphone: IPHONE_BOARD_MODELS,
-                  galaxy: [
-          { name: "<strong>Galaxy A01 / A02 / A03 / A04 / A05</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy A10 / A11 / A12 / A13 / A14 / A15 / A16</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy A20 / A21 / A22 / A23 / A24 / A25</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy A30 / A31 / A32 / A33 / A34 / A35</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy A50 / A51 / A52 / A53 / A54 / A55</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy A70 / A71 / A72 / A73</strong>", info: "بۆردی زنجیرەی A — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>Galaxy S8 / S9 / S10</strong>", info: "بۆردی زنجیرەی S — شەحنی خێرا، بێسیم و سەرەکی" },
-          { name: "<strong>Galaxy S20 / S20 FE</strong>", info: "بۆردی زنجیرەی S — شەحنی خێرا، بێسیم و سەرەکی" },
-          { name: "<strong>زنجیرەی Note (کۆنترەکان)</strong>", info: "چاککردنەوەی بۆرد و کورتی" },
-          { name: "<strong>Galaxy Note 8 / Note 9</strong>", info: "چاککردنەوەی بۆرد و کورتی" },
-          { name: "<strong>Galaxy Note 10 / Note 10+</strong>", info: "چاککردنەوەی بۆرد و کورتی" },
-          { name: "<strong>Galaxy Note 20 / Note 20 Ultra</strong>", info: "چاککردنەوەی بۆرد و کورتی" },
-          { name: "<strong>زنجیرەی Z (نووشتاو)</strong>", info: "پشکنین و چاککردنەوەی بۆردی نووشتاو" },
-          { name: "<strong>Galaxy Z Fold 3 / Fold 4 / Fold 5 / Fold 6</strong>", info: "پشکنین و چاککردنەوەی بۆردی نووشتاو" },
-          { name: "<strong>Galaxy Z Flip 3 / Flip 4 / Flip 5 / Flip 6</strong>", info: "پشکنین و چاککردنەوەی بۆردی نووشتاو" },
-          { name: "<strong>زنجیرەی M و F (بەپێی بازاڕ)</strong>", info: "بەپێی مۆدێلی ناو دوکان" },
-          { name: "<strong>Galaxy M12 / M13 / M14 / M33 / M54</strong>", info: "بەپێی مۆدێلی ناو دوکان" },
-          { name: "<strong>Galaxy F14 / F54</strong>", info: "بەپێی مۆدێلی ناو دوکان" }
-        ],
-                  vivo: [
-          { name: "<strong>vivo Y02 / Y16 / Y20 / Y22 / Y27 / Y36</strong>", info: "بۆردی زنجیرەی Y — شەحن، پاوەر و کورتی بۆرد" },
-          { name: "<strong>vivo V25 / V27 / V29 / V30 / V40</strong>", info: "بۆردی زنجیرەی V — شەحنی خێرا، پاوەر و چاککردنەوەی سەرەکی" }
-        ],
-          redmi: [{ name: "IC شەحن و پاوەر", info: "چاککردنەوەی بۆرد" }],
-          other: [{ name: "مۆبایلەکانی تر", info: "پشکنین و چاککردنەوە" }]
-        }
-      };
+    function pickCat(id) {
+      selectedCat = id;
+      renderCats();
+      renderResults();
+    }
 
-      document.querySelectorAll(".brand-icon").forEach(el => {
-        const key = el.dataset.logo;
-        if (LOGOS[key]) el.innerHTML = LOGOS[key];
-      });
-
-      const sections = {
-        screen: { btn: document.getElementById("btnScreen"), panel: document.getElementById("panelScreen"), arrow: document.getElementById("arrowScreen") },
-        battery: { btn: document.getElementById("btnBattery"), panel: document.getElementById("panelBattery"), arrow: document.getElementById("arrowBattery") },
-        board: { btn: document.getElementById("btnBoard"), panel: document.getElementById("panelBoard"), arrow: document.getElementById("arrowBoard") }
-      };
-
-      function toggleSection(type) {
-        const current = sections[type];
-        if (!current) return;
-        const willOpen = !current.panel.classList.contains("show");
-        Object.entries(sections).forEach(([key, sec]) => {
-          const open = key === type && willOpen;
-          sec.panel.classList.toggle("show", open);
-          sec.btn.classList.toggle("active", open);
-          sec.arrow.textContent = open ? "−" : "+";
-        });
-      }
-
-      Object.entries(sections).forEach(([type, sec]) => {
-        sec.btn.addEventListener("click", () => toggleSection(type));
-      });
-
-      document.querySelectorAll(".brand-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const type = btn.dataset.type;
-          const brand = btn.dataset.brand;
-          const target = document.getElementById("models-" + type + "-" + brand);
-          if (!target) return;
-          const willShow = !target.classList.contains("show");
-          btn.classList.toggle("active", willShow);
-
-          if (willShow) {
-            const items = (DATA[type] && DATA[type][brand]) || [];
-            target.innerHTML = items.map(it => {
-              let thumbHtml = "";
-              if (it.img) {
-                thumbHtml = `<span class="model-thumb"><img src="${it.img}" alt="${it.name}"></span>`;
-              } else if (it.svg) {
-                thumbHtml = `<span class="model-thumb">${it.svg}</span>`;
-              }
-              return `<div class="model-item">${thumbHtml}<div><h3>${it.name}</h3><p>${it.info}</p></div></div>`;
-            }).join("");
-
-            target.querySelectorAll("img").forEach((img, idx) => {
-              const fallback = items[idx] && items[idx].svg;
-              img.addEventListener("error", () => {
-                if (fallback && img.parentElement) {
-                  img.parentElement.innerHTML = fallback;
-                }
-              }, { once: true });
-            });
-          }
-          target.classList.toggle("show", willShow);
-        });
-      });
-    })();
-  </script>
-</body>
-</html>
+    function renderBrands() {
+      const brands = ['ALL', ...new Set(allGroups.map(g => g.brand))];
+      const el = document.getElementById('brandChips');
+      el.innerHTML = brands.map(b
