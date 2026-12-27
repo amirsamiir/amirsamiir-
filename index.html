@@ -1,256 +1,250 @@
-import 'package:flutter/material.dart';
-
-void main() {
-  runApp(const PartMatchApp());
+<!doctype html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AMIR SAMIIR — MOBILE WORLD</title>
+<style>
+:root{
+  --navy:#071b3b;
+  --blue:#123f83;
+  --bright:#2c83df;
+  --glow:#2fa4ff;
+  --ice:#eaf4ff;
+  --ink:#10294d;
 }
-
-class PartMatchApp extends StatelessWidget {
-  const PartMatchApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const primaryPurple = Color(0xFF5B2DF6);
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Part Match',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: primaryPurple),
-        useMaterial3: true,
-      ),
-      home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: CompatibilityHomeScreen(),
-      ),
-    );
-  }
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 15% 15%,#245ba0 0,transparent 32%),
+    radial-gradient(circle at 90% 80%,#173e78 0,transparent 38%),
+    linear-gradient(145deg,#06152f,#102f61 55%,#071a39);
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:22px;
 }
-
-class DeviceModel {
-  final String brand;
-  final String name;
-  final String lcdGroup;
-  final String batteryGroup;
-  final String ccGroup;
-
-  const DeviceModel({
-    required this.brand,
-    required this.name,
-    required this.lcdGroup,
-    required this.batteryGroup,
-    required this.ccGroup,
-  });
+.wrap{width:min(100%,430px)}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:22px;
+  gap:12px;
 }
-
-class CompatibilityHomeScreen extends StatefulWidget {
-  const CompatibilityHomeScreen({super.key});
-
-  @override
-  State<CompatibilityHomeScreen> createState() => _CompatibilityHomeScreenState();
+.brand{font-weight:800;letter-spacing:1.5px;font-size:17px}
+.lang{position:relative}
+.lang button{
+  border:1px solid #ffffff55;
+  background:#ffffff16;
+  color:#fff;
+  border-radius:14px;
+  padding:10px 13px;
+  font-size:14px;
+  cursor:pointer;
 }
-
-class _CompatibilityHomeScreenState extends State<CompatibilityHomeScreen> {
-  String selectedBrand = 'SAMSUNG';
-  String selectedCategory = 'LCD';
-  String searchQuery = '';
-  final Set<String> favorites = {};
-
-  final List<String> brands = ['SAMSUNG', 'APPLE', 'XIAOMI', 'TECNO'];
-  final List<String> categories = ['LCD', 'BATTERY', 'CC'];
-
-  // داتای نموونەیی (دواتر لە Firebase یان API دەهێنرێت)
-  final List<DeviceModel> models = const [
-    DeviceModel(
-      brand: 'SAMSUNG',
-      name: 'Galaxy A32 5G',
-      lcdGroup: 'GRP-A32-5G-LCD',
-      batteryGroup: 'GRP-EB-BA326',
-      ccGroup: 'GRP-A32-CC',
-    ),
-    DeviceModel(
-      brand: 'SAMSUNG',
-      name: 'Galaxy M32 5G',
-      lcdGroup: 'GRP-A32-5G-LCD',
-      batteryGroup: 'GRP-EB-BA326',
-      ccGroup: 'GRP-A32-CC',
-    ),
-    DeviceModel(
-      brand: 'SAMSUNG',
-      name: 'Galaxy A13 4G',
-      lcdGroup: 'GRP-A13-LCD',
-      batteryGroup: 'GRP-EB-BA125',
-      ccGroup: 'GRP-A13-CC',
-    ),
-    DeviceModel(
-      brand: 'XIAOMI',
-      name: 'Redmi Note 11',
-      lcdGroup: 'GRP-RN11-LCD',
-      batteryGroup: 'GRP-BN5D',
-      ccGroup: 'GRP-RN11-CC',
-    ),
-  ];
-
-  String _groupFor(DeviceModel m, String category) {
-    switch (category) {
-      case 'BATTERY':
-        return m.batteryGroup;
-      case 'CC':
-        return m.ccGroup;
-      default:
-        return m.lcdGroup;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final filteredModels = models.where((m) {
-      final matchesBrand = m.brand == selectedBrand;
-      final matchesQuery = searchQuery.trim().isEmpty ||
-          m.name.toLowerCase().contains(searchQuery.toLowerCase());
-      return matchesBrand && matchesQuery;
-    }).toList();
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FB),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF5B2DF6),
-        foregroundColor: Colors.white,
-        title: const Text('گونجانی پارچەکان'),
-      ),
-      body: Column(
-        children: [
-          // فلتەری جۆری پارچە
-          Container(
-            color: const Color(0xFF5B2DF6),
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-            child: Row(
-              children: categories.map((cat) {
-                final active = selectedCategory == cat;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: ChoiceChip(
-                      label: Text(cat),
-                      selected: active,
-                      onSelected: (_) => setState(() => selectedCategory = cat),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-
-          // گەڕان بە ناوی مۆدێل
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'گەڕان بەدوای مۆدێل (بۆ نموونە A32)...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-              onChanged: (val) => setState(() => searchQuery = val),
-            ),
-          ),
-
-          // هەڵبژاردنی براند
-          SizedBox(
-            height: 44,
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              scrollDirection: Axis.horizontal,
-              itemCount: brands.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final brand = brands[i];
-                final active = brand == selectedBrand;
-                return FilterChip(
-                  label: Text(brand),
-                  selected: active,
-                  onSelected: (_) => setState(() => selectedBrand = brand),
-                );
-              },
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          // لیستی مۆدێلەکان و هاوبەشەکانیان
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(12),
-              itemCount: filteredModels.length,
-              itemBuilder: (_, index) {
-                final item = filteredModels[index];
-                final groupId = _groupFor(item, selectedCategory);
-                final compatibleDevices = models
-                    .where((other) =>
-                        other.name != item.name &&
-                        _groupFor(other, selectedCategory) == groupId)
-                    .map((e) => '${e.brand} ${e.name}')
-                    .toList();
-
-                final favKey = '${item.name}_$selectedCategory';
-                final isFav = favorites.contains(favKey);
-
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              '${item.brand} ${item.name}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                isFav ? Icons.star : Icons.star_border,
-                                color: Colors.amber[700],
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  if (isFav) {
-                                    favorites.remove(favKey);
-                                  } else {
-                                    favorites.add(favKey);
-                                  }
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                        Text('کۆدی گرووپ ($selectedCategory): $groupId'),
-                        const SizedBox(height: 6),
-                        Text(
-                          compatibleDevices.isEmpty
-                              ? 'هیچ مۆدێلێکی هاوبەشی تر تۆمار نەکراوە'
-                              : 'گونجاو لەگەڵ: ${compatibleDevices.join('، ')}',
-                          style: const TextStyle(color: Colors.black87),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+.menu{
+  display:none;
+  position:absolute;
+  z-index:20;
+  top:46px;
+  inset-inline-end:0;
+  background:#fff;
+  color:var(--ink);
+  border-radius:14px;
+  overflow:hidden;
+  min-width:145px;
+  box-shadow:0 12px 35px #00000055;
 }
+.menu button{
+  display:block;
+  width:100%;
+  border:0;
+  color:var(--ink);
+  background:#fff;
+  text-align:start;
+  padding:12px 15px;
+  font-size:14px;
+  cursor:pointer;
+}
+.menu button:hover{background:var(--ice)}
+.menu.show{display:block}
+
+.hero{text-align:center;margin:6px 0 22px}
+.logo-frame{
+  width:118px;
+  height:118px;
+  margin:0 auto 14px;
+  border-radius:50%;
+  padding:3px;
+  background:linear-gradient(145deg,#7ad0ff,#1b6fd6,#092552);
+  box-shadow:0 0 28px #2fa4ff66,0 14px 35px #020b1e99;
+  position:relative;
+  overflow:hidden;
+}
+.logo-img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:50% 56%;
+  transform:scale(1.52);
+  display:block;
+  background:#050b16;
+}
+.logo-fallback{
+  display:none;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:linear-gradient(145deg,#5db3ff,#1554a8);
+  place-items:center;
+  font-size:32px;
+  font-weight:900;
+}
+.hero h1{font-size:24px;letter-spacing:1.5px;margin:0 0 5px}
+.hero p{color:#c9e1ff;margin:0;font-size:14px}
+
+.panel{
+  background:#fafdff;
+  color:var(--ink);
+  border-radius:28px;
+  padding:26px 22px 22px;
+  box-shadow:0 22px 60px #020b1e88;
+}
+.panel h2{text-align:center;font-size:23px;margin:0 0 6px}
+.sub{text-align:center;color:#5c7491;font-size:13px;margin:0 0 22px}
+.field{margin:0 0 15px}
+.field label{display:block;font-size:13px;font-weight:700;margin:0 3px 7px}
+.field input{
+  width:100%;
+  height:52px;
+  border:1px solid #d5e2f0;
+  border-radius:16px;
+  background:#f7fbff;
+  padding:0 16px;
+  font-size:15px;
+  color:var(--ink);
+  outline:none;
+}
+.field input:focus{border-color:#398ce0;box-shadow:0 0 0 3px #398ce022}
+.forgot{
+  display:inline-block;
+  color:#1f64b0;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:700;
+  margin:0 2px 18px;
+}
+.primary,.secondary{
+  width:100%;
+  height:52px;
+  border-radius:16px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+}
+.primary{
+  border:0;
+  color:#fff;
+  background:linear-gradient(100deg,#164c96,#287ed0);
+  box-shadow:0 8px 18px #1d5fa333;
+}
+.or{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#7a8fa8;
+  font-size:12px;
+  margin:16px 0;
+}
+.or:before,.or:after{content:"";height:1px;background:#dce5ef;flex:1}
+.secondary{background:#fff;color:#1b5da5;border:1px solid #cbdced}
+.foot{text-align:center;color:#c7def7;font-size:11px;line-height:1.7;margin:16px 8px 0}
+.note{font-size:11px;color:#95b6dc;text-align:center;margin-top:10px}
+
+.modal-backdrop{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#020917b8;
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(100%,390px);
+  background:#fafdff;
+  color:var(--ink);
+  border-radius:24px;
+  padding:24px 20px;
+  box-shadow:0 24px 60px #00000088;
+}
+.modal h3{margin:0 0 6px;font-size:20px;text-align:center}
+.modal p{margin:0 0 16px;font-size:13px;color:#5c7491;text-align:center}
+.modal-actions{display:flex;gap:10px;margin-top:12px}
+.modal-actions .secondary{height:46px;font-size:14px}
+.modal-actions .primary{height:46px;font-size:14px}
+
+@media(max-height:740px){
+  body{align-items:flex-start}
+  .hero{margin:0 0 14px}
+  .logo-frame{width:98px;height:98px}
+  .panel{padding:20px 18px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div class="brand">AMIR SAMIIR</div>
+    <div class="lang" id="langWrap">
+      <button type="button" id="langBtn" aria-label="Choose language">🌐 <span id="langName">کوردی</span> ⌄</button>
+      <div class="menu" id="menu">
+        <button type="button" data-lang="ku">کوردی</button>
+        <button type="button" data-lang="ar">العربية</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="logo-frame">
+      <img
+        class="logo-img"
+        src="GEM_PHOTO_65E4532A-9A10-42D4-8974-739056199158_L0_001_5CC709FE-E1B9-4F03-8C52-B2EBFE863F84_IMG_2161.png"
+        alt="AMIR SAMIIR MOBILE WORLD"
+        onerror="this.style.display='none';document.getElementById('logoFallback').style.display='grid';"
+      >
+      <div class="logo-fallback" id="logoFallback">AS</div>
+    </div>
+    <h1>AMIR SAMIIR</h1>
+    <p id="tagline">MOBILE WORLD • بەخێربێیت</p>
+  </header>
+
+  <section class="panel">
+    <h2 id="heading">بەخێربێیت</h2>
+    <p class="sub" id="sub">بچۆ ژوورەوە بۆ بەردەوامبوون</p>
+    <form id="login">
+      <div class="field">
+        <label id="emailLabel" for="email">ئیمەیڵ</label>
+        <input id="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label id="passLabel" for="password">وشەی نهێنی</label>
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <a class="forgot" href="#" id="forgot">وشەی نهێنیت لەبیرچووە؟</a>
+      <button class="primary" type="submit" id="loginBtn">چوونەژوورەوە</button>
+    </form>
+    <div class="or" id="or">یان</div>
+    <button class="secondary" type="button" id="signup">دروستکردنی هەژماری نوێ</button>
+  </section>
+
+  <p class="foot" id="foot">بە بەکارهێنانی ئەم ئەپە، ڕازی دەبیت بە مەرجەکان و سیا
