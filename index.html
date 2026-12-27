@@ -1,158 +1,255 @@
 import 'package:flutter/material.dart';
 
-enum AppLang { ku, ar, en }
-
-void main() => runApp(const PartsMatchApp());
-
-class PartsMatchApp extends StatefulWidget {
-  const PartsMatchApp({super.key});
-  @override
-  State<PartsMatchApp> createState() => _PartsMatchAppState();
+void main() {
+  runApp(const PartMatchApp());
 }
 
-class _PartsMatchAppState extends State<PartsMatchApp> {
-  AppLang lang = AppLang.ku;
-  bool loggedIn = false;
-
-  TextDirection get dir => lang == AppLang.en ? TextDirection.ltr : TextDirection.rtl;
-
-  String t(String ku, String ar, String en) =>
-      lang == AppLang.ku ? ku : (lang == AppLang.ar ? ar : en);
+class PartMatchApp extends StatelessWidget {
+  const PartMatchApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    const primaryPurple = Color(0xFF5B2DF6);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'Part Match',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4B168A)),
+        colorScheme: ColorScheme.fromSeed(seedColor: primaryPurple),
         useMaterial3: true,
       ),
-      home: Directionality(
-        textDirection: dir,
-        child: loggedIn
-            ? HomeScreen(lang: lang, onLangChange: (l) => setState(() => lang = l), t: t)
-            : LoginScreen(
-                lang: lang,
-                onLangChange: (l) => setState(() => lang = l),
-                onLogin: () => setState(() => loggedIn = true),
-                t: t,
-              ),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: CompatibilityHomeScreen(),
       ),
     );
   }
 }
 
-Widget langDropdown(AppLang lang, ValueChanged<AppLang> onChanged) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: Colors.white.withOpacity(0.15),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Colors.white30),
-    ),
-    child: DropdownButtonHideUnderline(
-      child: DropdownButton<AppLang>(
-        value: lang,
-        dropdownColor: const Color(0xFF340D63),
-        icon: const Icon(Icons.language, color: Colors.white, size: 18),
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-        items: const [
-          DropdownMenuItem(value: AppLang.ku, child: Text('کوردی')),
-          DropdownMenuItem(value: AppLang.ar, child: Text('العربية')),
-          DropdownMenuItem(value: AppLang.en, child: Text('English')),
-        ],
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
-      ),
-    ),
-  );
+class DeviceModel {
+  final String brand;
+  final String name;
+  final String lcdGroup;
+  final String batteryGroup;
+  final String ccGroup;
+
+  const DeviceModel({
+    required this.brand,
+    required this.name,
+    required this.lcdGroup,
+    required this.batteryGroup,
+    required this.ccGroup,
+  });
 }
 
-class LoginScreen extends StatelessWidget {
-  final AppLang lang;
-  final ValueChanged<AppLang> onLangChange;
-  final VoidCallback onLogin;
-  final String Function(String, String, String) t;
+class CompatibilityHomeScreen extends StatefulWidget {
+  const CompatibilityHomeScreen({super.key});
 
-  const LoginScreen({
-    super.key,
-    required this.lang,
-    required this.onLangChange,
-    required this.onLogin,
-    required this.t,
-  });
+  @override
+  State<CompatibilityHomeScreen> createState() => _CompatibilityHomeScreenState();
+}
+
+class _CompatibilityHomeScreenState extends State<CompatibilityHomeScreen> {
+  String selectedBrand = 'SAMSUNG';
+  String selectedCategory = 'LCD';
+  String searchQuery = '';
+  final Set<String> favorites = {};
+
+  final List<String> brands = ['SAMSUNG', 'APPLE', 'XIAOMI', 'TECNO'];
+  final List<String> categories = ['LCD', 'BATTERY', 'CC'];
+
+  // داتای نموونەیی (دواتر لە Firebase یان API دەهێنرێت)
+  final List<DeviceModel> models = const [
+    DeviceModel(
+      brand: 'SAMSUNG',
+      name: 'Galaxy A32 5G',
+      lcdGroup: 'GRP-A32-5G-LCD',
+      batteryGroup: 'GRP-EB-BA326',
+      ccGroup: 'GRP-A32-CC',
+    ),
+    DeviceModel(
+      brand: 'SAMSUNG',
+      name: 'Galaxy M32 5G',
+      lcdGroup: 'GRP-A32-5G-LCD',
+      batteryGroup: 'GRP-EB-BA326',
+      ccGroup: 'GRP-A32-CC',
+    ),
+    DeviceModel(
+      brand: 'SAMSUNG',
+      name: 'Galaxy A13 4G',
+      lcdGroup: 'GRP-A13-LCD',
+      batteryGroup: 'GRP-EB-BA125',
+      ccGroup: 'GRP-A13-CC',
+    ),
+    DeviceModel(
+      brand: 'XIAOMI',
+      name: 'Redmi Note 11',
+      lcdGroup: 'GRP-RN11-LCD',
+      batteryGroup: 'GRP-BN5D',
+      ccGroup: 'GRP-RN11-CC',
+    ),
+  ];
+
+  String _groupFor(DeviceModel m, String category) {
+    switch (category) {
+      case 'BATTERY':
+        return m.batteryGroup;
+      case 'CC':
+        return m.ccGroup;
+      default:
+        return m.lcdGroup;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final filteredModels = models.where((m) {
+      final matchesBrand = m.brand == selectedBrand;
+      final matchesQuery = searchQuery.trim().isEmpty ||
+          m.name.toLowerCase().contains(searchQuery.toLowerCase());
+      return matchesBrand && matchesQuery;
+    }).toList();
+
     return Scaffold(
-      backgroundColor: const Color(0xFF2D0B57),
+      backgroundColor: const Color(0xFFF6F5FB),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: langDropdown(lang, onLangChange))],
+        backgroundColor: const Color(0xFF5B2DF6),
+        foregroundColor: Colors.white,
+        title: const Text('گونجانی پارچەکان'),
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(t('چوونە ژوورەوە', 'تسجيل الدخول', 'Sign In'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 16),
-                TextField(decoration: InputDecoration(labelText: t('ئیمەیڵ', 'البريد الإلكتروني', 'Email'), border: const OutlineInputBorder())),
-                const SizedBox(height: 12),
-                TextField(obscureText: true, decoration: InputDecoration(labelText: t('وشەی نهێنی', 'كلمة المرور', 'Password'), border: const OutlineInputBorder())),
-                const SizedBox(height: 18),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    onPressed: onLogin,
-                    child: Text(t('چوونەژوورەوە', 'دخول', 'Login')),
+      body: Column(
+        children: [
+          // فلتەری جۆری پارچە
+          Container(
+            color: const Color(0xFF5B2DF6),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+            child: Row(
+              children: categories.map((cat) {
+                final active = selectedCategory == cat;
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: ChoiceChip(
+                      label: Text(cat),
+                      selected: active,
+                      onSelected: (_) => setState(() => selectedCategory = cat),
+                    ),
                   ),
-                ),
-              ],
+                );
+              }).toList(),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
 
-class HomeScreen extends StatelessWidget {
-  final AppLang lang;
-  final ValueChanged<AppLang> onLangChange;
-  final String Function(String, String, String) t;
+          // گەڕان بە ناوی مۆدێل
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'گەڕان بەدوای مۆدێل (بۆ نموونە A32)...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (val) => setState(() => searchQuery = val),
+            ),
+          ),
 
-  const HomeScreen({super.key, required this.lang, required this.onLangChange, required this.t});
+          // هەڵبژاردنی براند
+          SizedBox(
+            height: 44,
+            child: ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              scrollDirection: Axis.horizontal,
+              itemCount: brands.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) {
+                final brand = brands[i];
+                final active = brand == selectedBrand;
+                return FilterChip(
+                  label: Text(brand),
+                  selected: active,
+                  onSelected: (_) => setState(() => selectedBrand = brand),
+                );
+              },
+            ),
+          ),
 
-  @override
-  Widget build(BuildContext context) {
-    final items = [
-      t('پاترییەکان', 'البطاريات', 'Batteries'),
-      t('گونجاندنی شاشە', 'توافق الشاشات', 'Screen Compatibility'),
-      t('لاسیکی شاشە', 'لاصق الشاشة', 'Screen Protectors'),
-      t('پۆرتی شەحن CC', 'منفذ الشحن CC', 'Charging Ports'),
-    ];
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF2D0B57),
-        title: Text(t('گونجاندنی پارچە', 'توافق القطع', 'Parts Match'), style: const TextStyle(color: Colors.white)),
-        actions: [Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: langDropdown(lang, onLangChange))],
-      ),
-      body: GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12),
-        itemCount: items.length,
-        itemBuilder: (_, i) => Card(
-          child: Center(child: Text(items[i], style: const TextStyle(fontWeight: FontWeight.bold))),
-        ),
+          const SizedBox(height: 8),
+
+          // لیستی مۆدێلەکان و هاوبەشەکانیان
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: filteredModels.length,
+              itemBuilder: (_, index) {
+                final item = filteredModels[index];
+                final groupId = _groupFor(item, selectedCategory);
+                final compatibleDevices = models
+                    .where((other) =>
+                        other.name != item.name &&
+                        _groupFor(other, selectedCategory) == groupId)
+                    .map((e) => '${e.brand} ${e.name}')
+                    .toList();
+
+                final favKey = '${item.name}_$selectedCategory';
+                final isFav = favorites.contains(favKey);
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${item.brand} ${item.name}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(
+                                isFav ? Icons.star : Icons.star_border,
+                                color: Colors.amber[700],
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  if (isFav) {
+                                    favorites.remove(favKey);
+                                  } else {
+                                    favorites.add(favKey);
+                                  }
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                        Text('کۆدی گرووپ ($selectedCategory): $groupId'),
+                        const SizedBox(height: 6),
+                        Text(
+                          compatibleDevices.isEmpty
+                              ? 'هیچ مۆدێلێکی هاوبەشی تر تۆمار نەکراوە'
+                              : 'گونجاو لەگەڵ: ${compatibleDevices.join('، ')}',
+                          style: const TextStyle(color: Colors.black87),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
