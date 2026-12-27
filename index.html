@@ -1,250 +1,355 @@
-<!doctype html>
-<html lang="ku" dir="rtl">
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AMIR SAMIIR — MOBILE WORLD</title>
-<style>
-:root{
-  --navy:#071b3b;
-  --blue:#123f83;
-  --bright:#2c83df;
-  --glow:#2fa4ff;
-  --ice:#eaf4ff;
-  --ink:#10294d;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 15% 15%,#245ba0 0,transparent 32%),
-    radial-gradient(circle at 90% 80%,#173e78 0,transparent 38%),
-    linear-gradient(145deg,#06152f,#102f61 55%,#071a39);
-  color:#fff;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:22px;
-}
-.wrap{width:min(100%,430px)}
-.top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:22px;
-  gap:12px;
-}
-.brand{font-weight:800;letter-spacing:1.5px;font-size:17px}
-.lang{position:relative}
-.lang button{
-  border:1px solid #ffffff55;
-  background:#ffffff16;
-  color:#fff;
-  border-radius:14px;
-  padding:10px 13px;
-  font-size:14px;
-  cursor:pointer;
-}
-.menu{
-  display:none;
-  position:absolute;
-  z-index:20;
-  top:46px;
-  inset-inline-end:0;
-  background:#fff;
-  color:var(--ink);
-  border-radius:14px;
-  overflow:hidden;
-  min-width:145px;
-  box-shadow:0 12px 35px #00000055;
-}
-.menu button{
-  display:block;
-  width:100%;
-  border:0;
-  color:var(--ink);
-  background:#fff;
-  text-align:start;
-  padding:12px 15px;
-  font-size:14px;
-  cursor:pointer;
-}
-.menu button:hover{background:var(--ice)}
-.menu.show{display:block}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMIR SAMIR</title>
+  <style>
+    :root {
+      --bg-dark: #030a1c;
+      --neon-blue: #0088ff;
+      --neon-cyan: #2ec5ff;
+      --glass-bg: rgba(8, 24, 62, 0.72);
+      --glass-border: rgba(56, 189, 248, 0.35);
+      --text-main: #ffffff;
+      --text-muted: #9ec5ff;
+    }
 
-.hero{text-align:center;margin:6px 0 22px}
-.logo-frame{
-  width:118px;
-  height:118px;
-  margin:0 auto 14px;
-  border-radius:50%;
-  padding:3px;
-  background:linear-gradient(145deg,#7ad0ff,#1b6fd6,#092552);
-  box-shadow:0 0 28px #2fa4ff66,0 14px 35px #020b1e99;
-  position:relative;
-  overflow:hidden;
-}
-.logo-img{
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  object-fit:cover;
-  object-position:50% 56%;
-  transform:scale(1.52);
-  display:block;
-  background:#050b16;
-}
-.logo-fallback{
-  display:none;
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  background:linear-gradient(145deg,#5db3ff,#1554a8);
-  place-items:center;
-  font-size:32px;
-  font-weight:900;
-}
-.hero h1{font-size:24px;letter-spacing:1.5px;margin:0 0 5px}
-.hero p{color:#c9e1ff;margin:0;font-size:14px}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
 
-.panel{
-  background:#fafdff;
-  color:var(--ink);
-  border-radius:28px;
-  padding:26px 22px 22px;
-  box-shadow:0 22px 60px #020b1e88;
-}
-.panel h2{text-align:center;font-size:23px;margin:0 0 6px}
-.sub{text-align:center;color:#5c7491;font-size:13px;margin:0 0 22px}
-.field{margin:0 0 15px}
-.field label{display:block;font-size:13px;font-weight:700;margin:0 3px 7px}
-.field input{
-  width:100%;
-  height:52px;
-  border:1px solid #d5e2f0;
-  border-radius:16px;
-  background:#f7fbff;
-  padding:0 16px;
-  font-size:15px;
-  color:var(--ink);
-  outline:none;
-}
-.field input:focus{border-color:#398ce0;box-shadow:0 0 0 3px #398ce022}
-.forgot{
-  display:inline-block;
-  color:#1f64b0;
-  text-decoration:none;
-  font-size:13px;
-  font-weight:700;
-  margin:0 2px 18px;
-}
-.primary,.secondary{
-  width:100%;
-  height:52px;
-  border-radius:16px;
-  font-size:16px;
-  font-weight:700;
-  cursor:pointer;
-}
-.primary{
-  border:0;
-  color:#fff;
-  background:linear-gradient(100deg,#164c96,#287ed0);
-  box-shadow:0 8px 18px #1d5fa333;
-}
-.or{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:#7a8fa8;
-  font-size:12px;
-  margin:16px 0;
-}
-.or:before,.or:after{content:"";height:1px;background:#dce5ef;flex:1}
-.secondary{background:#fff;color:#1b5da5;border:1px solid #cbdced}
-.foot{text-align:center;color:#c7def7;font-size:11px;line-height:1.7;margin:16px 8px 0}
-.note{font-size:11px;color:#95b6dc;text-align:center;margin-top:10px}
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 136, 255, 0.35), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(46, 197, 255, 0.28), transparent 45%),
+        linear-gradient(160deg, #020714 0%, #06183b 55%, #030a1c 100%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
 
-.modal-backdrop{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#020917b8;
-  z-index:50;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-.modal-backdrop.show{display:flex}
-.modal{
-  width:min(100%,390px);
-  background:#fafdff;
-  color:var(--ink);
-  border-radius:24px;
-  padding:24px 20px;
-  box-shadow:0 24px 60px #00000088;
-}
-.modal h3{margin:0 0 6px;font-size:20px;text-align:center}
-.modal p{margin:0 0 16px;font-size:13px;color:#5c7491;text-align:center}
-.modal-actions{display:flex;gap:10px;margin-top:12px}
-.modal-actions .secondary{height:46px;font-size:14px}
-.modal-actions .primary{height:46px;font-size:14px}
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+    }
 
-@media(max-height:740px){
-  body{align-items:flex-start}
-  .hero{margin:0 0 14px}
-  .logo-frame{width:98px;height:98px}
-  .panel{padding:20px 18px}
-}
-</style>
+    body::before {
+      top: -120px;
+      left: -120px;
+      background: rgba(0, 119, 255, 0.25);
+    }
+
+    body::after {
+      bottom: -140px;
+      right: -120px;
+      background: rgba(0, 212, 255, 0.2);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* شاشة تسجيل الدخول */
+    .login-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 0 40px rgba(0, 136, 255, 0.22);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46, 197, 255, 0.22), rgba(3, 10, 28, 0.92));
+      border: 2px solid var(--neon-cyan);
+      box-shadow: 0 0 28px rgba(0, 168, 255, 0.55);
+      margin-bottom: 10px;
+    }
+
+    .brand-crown {
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .brand-letters {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff, #58cbff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand h1 {
+      font-size: 24px;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+    }
+
+    .brand p {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1.4px;
+      margin-top: 4px;
+    }
+
+    .lang-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      padding: 8px 6px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .lang-btn.active {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 136, 255, 0.28);
+      box-shadow: 0 0 14px rgba(0, 168, 255, 0.4);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid rgba(115, 200, 255, 0.3);
+      background: rgba(3, 12, 32, 0.85);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 0 3px rgba(0, 168, 255, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #0066ff, #00b7ff);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 6px 24px rgba(0, 153, 255, 0.4);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* شاشة ما بعد تسجيل الدخول: الشعار فقط */
+    .post-login {
+      display: none;
+      min-height: 85vh;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .post-login.active {
+      display: flex;
+    }
+
+    .logo-only {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    .logo-only .brand-badge {
+      width: 190px;
+      height: 190px;
+    }
+
+    .logo-only .brand-letters {
+      font-size: 60px;
+    }
+
+    .logo-only .title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .logout-tiny {
+      position: fixed;
+      top: 14px;
+      inset-inline-end: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 18px rgba(0, 174, 255, 0.45));
+      }
+      50% {
+        transform: scale(1.03);
+        filter: drop-shadow(0 0 34px rgba(46, 197, 255, 0.78));
+      }
+    }
+  </style>
 </head>
 <body>
-<main class="wrap">
-  <div class="top">
-    <div class="brand">AMIR SAMIIR</div>
-    <div class="lang" id="langWrap">
-      <button type="button" id="langBtn" aria-label="Choose language">🌐 <span id="langName">کوردی</span> ⌄</button>
-      <div class="menu" id="menu">
-        <button type="button" data-lang="ku">کوردی</button>
-        <button type="button" data-lang="ar">العربية</button>
-        <button type="button" data-lang="en">English</button>
+  <div class="container">
+    <section class="login-card" id="loginScreen">
+      <div class="brand">
+        <div class="brand-badge">
+          <div class="brand-crown">👑</div>
+          <div class="brand-letters">AS</div>
+        </div>
+        <h1>AMIR SAMIR</h1>
+        <p>DREAM BIG • STAY CONNECTED</p>
       </div>
-    </div>
+
+      <div class="lang-bar">
+        <button class="lang-btn active" data-lang="ckb" onclick="setLang('ckb')">کوردی</button>
+        <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">عربي</button>
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">English</button>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <input id="emailInput" type="email" required placeholder="ئیمەیڵ" />
+        </div>
+        <div class="field">
+          <input id="passInput" type="password" required placeholder="وشەی نهێنی" />
+        </div>
+        <button class="btn-primary" id="loginBtn" type="submit">چوونەژوورەوە</button>
+      </form>
+
+      <div class="footer-note">© 2026 AMIR SAMIR</div>
+    </section>
+
+    <section class="post-login" id="postLoginScreen">
+      <button class="logout-tiny" id="logoutBtn" onclick="handleLogout()">دەرچوون</button>
+      <div class="logo-only">
+        <div class="brand-badge">
+          <div class="brand-crown">👑</div>
+          <div class="brand-letters">AS</div>
+        </div>
+        <div class="title">AMIR SAMIR</div>
+      </div>
+    </section>
   </div>
 
-  <header class="hero">
-    <div class="logo-frame">
-      <img
-        class="logo-img"
-        src="GEM_PHOTO_65E4532A-9A10-42D4-8974-739056199158_L0_001_5CC709FE-E1B9-4F03-8C52-B2EBFE863F84_IMG_2161.png"
-        alt="AMIR SAMIIR MOBILE WORLD"
-        onerror="this.style.display='none';document.getElementById('logoFallback').style.display='grid';"
-      >
-      <div class="logo-fallback" id="logoFallback">AS</div>
-    </div>
-    <h1>AMIR SAMIIR</h1>
-    <p id="tagline">MOBILE WORLD • بەخێربێیت</p>
-  </header>
+  <script>
+    const i18n = {
+      ckb: {
+        dir: "rtl",
+        lang: "ckb",
+        email: "ئیمەیڵ",
+        pass: "وشەی نهێنی",
+        login: "چوونەژوورەوە",
+        logout: "دەرچوون"
+      },
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        email: "البريد الإلكتروني",
+        pass: "كلمة المرور",
+        login: "تسجيل الدخول",
+        logout: "خروج"
+      },
+      en: {
+        dir: "ltr",
+        lang: "en",
+        email: "Email",
+        pass: "Password",
+        login: "Login",
+        logout: "Logout"
+      }
+    };
 
-  <section class="panel">
-    <h2 id="heading">بەخێربێیت</h2>
-    <p class="sub" id="sub">بچۆ ژوورەوە بۆ بەردەوامبوون</p>
-    <form id="login">
-      <div class="field">
-        <label id="emailLabel" for="email">ئیمەیڵ</label>
-        <input id="email" type="email" placeholder="name@example.com" autocomplete="email" required>
-      </div>
-      <div class="field">
-        <label id="passLabel" for="password">وشەی نهێنی</label>
-        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
-      </div>
-      <a class="forgot" href="#" id="forgot">وشەی نهێنیت لەبیرچووە؟</a>
-      <button class="primary" type="submit" id="loginBtn">چوونەژوورەوە</button>
-    </form>
-    <div class="or" id="or">یان</div>
-    <button class="secondary" type="button" id="signup">دروستکردنی هەژماری نوێ</button>
-  </section>
+    function setLang(lang) {
+      const cfg = i18n[lang] || i18n.ckb;
+      document.documentElement.lang = cfg.lang;
+      document.documentElement.dir = cfg.dir;
 
-  <p class="foot" id="foot">بە بەکارهێنانی ئەم ئەپە، ڕازی دەبیت بە مەرجەکان و سیا
+      document.getElementById("emailInput").placeholder = cfg.email;
+      document.getElementById("passInput").placeholder = cfg.pass;
+      document.getElementById("loginBtn").textContent = cfg.login;
+      document.getElementById("logoutBtn").textContent = cfg.logout;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("postLoginScreen").classList.add("active");
+    }
+
+    function handleLogout() {
+      document.getElementById("postLoginScreen").classList.remove("active");
+      document.getElementById("loginScreen").style.display = "block";
+    }
+  </script>
+</body>
+</html>
