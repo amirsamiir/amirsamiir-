@@ -286,4 +286,77 @@ function draw(){var list=document.getElementById('histlist');list.textContent=''
 var hbtn=document.querySelector('nav [data-t="h8"]');
 if(hbtn){hbtn=hbtn.closest('button');hbtn.onclick=function(){draw();hb.hidden=false}}
 document.getElementById('histclose').onclick=function(){hb.hidden=true};
-})();</script></body></html>
+})();</script>
+<div id="amirAuthBar" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:#141414;color:#fff;padding:10px 14px;border-radius:10px;border:1px solid #333;font-family:system-ui,sans-serif;display:flex;gap:8px;align-items:center;">
+  <button id="googleLoginBtn" type="button" style="padding:8px 12px;border:0;border-radius:7px;background:#fff;color:#111;cursor:pointer;">Google</button>
+  <button id="appleLoginBtn" type="button" style="padding:8px 12px;border:0;border-radius:7px;background:#2c2c2c;color:#fff;cursor:pointer;">Apple</button>
+  <span id="userInfo" style="font-size:13px;"></span>
+  <button id="logoutBtn" type="button" style="padding:8px 12px;border:0;border-radius:7px;background:#c0392b;color:#fff;cursor:pointer;display:none;">دەرچوون</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    OAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "amir-samiir.firebaseapp.com",
+    projectId: "amir-samiir",
+    storageBucket: "amir-samiir.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const googleProvider = new GoogleAuthProvider();
+  const appleProvider = new OAuthProvider("apple.com");
+
+  const googleBtn = document.getElementById("googleLoginBtn");
+  const appleBtn = document.getElementById("appleLoginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const userInfo = document.getElementById("userInfo");
+
+  googleBtn.addEventListener("click", async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      alert("Google: " + err.message);
+    }
+  });
+
+  appleBtn.addEventListener("click", async () => {
+    try {
+      await signInWithPopup(auth, appleProvider);
+    } catch (err) {
+      alert("Apple: " + err.message);
+    }
+  });
+
+  logoutBtn.addEventListener("click", async () => {
+    await signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      userInfo.textContent = user.displayName || user.email || "Logged in";
+      logoutBtn.style.display = "inline-block";
+      googleBtn.style.display = "none";
+      appleBtn.style.display = "none";
+    } else {
+      userInfo.textContent = "";
+      logoutBtn.style.display = "none";
+      googleBtn.style.display = "inline-block";
+      appleBtn.style.display = "inline-block";
+    }
+  });
+</script>
+</body></html>
